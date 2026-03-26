@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether — Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 3D Sky Background Scene -->
+  <div class="sky-scene" id="skyScene">
+    <div class="sky-layer layer1"></div>
+    <div class="sky-layer layer2"></div>
+    <div class="sky-layer layer3"></div>
+    <div class="stars" id="stars"></div>
+    <div class="clouds-container" id="cloudsContainer"></div>
+    <div class="sun-moon" id="sunMoon">
+      <div class="celestial-body" id="celestialBody"></div>
+      <div class="celestial-glow" id="celestialGlow"></div>
+    </div>
+    <div class="rain-container" id="rainContainer"></div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">Aether</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="cityInput" placeholder="Search city…" autocomplete="off" />
+        <button id="searchBtn" class="search-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </div>
+      <div class="header-time" id="headerTime"></div>
+    </header>
+
+    <!-- Hero Weather Card -->
+    <section class="hero-section">
+      <div class="hero-card" id="heroCard">
+        <div class="hero-card-inner">
+          <div class="hero-front">
+            <div class="location-info">
+              <h1 class="city-name" id="cityName">New Delhi</h1>
+              <p class="country-name" id="countryName">India · Live Weather</p>
+            </div>
+            <div class="temp-display">
+              <div class="temp-big" id="tempBig">32</div>
+              <div class="temp-unit">°C</div>
+            </div>
+            <div class="condition-label" id="conditionLabel">Partly Cloudy</div>
+            <div class="feels-like" id="feelsLike">Feels like 36°</div>
+          </div>
+        </div>
+        <div class="hero-shimmer"></div>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="stats-row">
+      <div class="stat-card" style="--delay:0s">
+        <div class="stat-icon">💧</div>
+        <div class="stat-value" id="humidity">58%</div>
+        <div class="stat-label">Humidity</div>
+      </div>
+      <div class="stat-card" style="--delay:0.08s">
+        <div class="stat-icon">🌬️</div>
+        <div class="stat-value" id="wind">14 km/h</div>
+        <div class="stat-label">Wind</div>
+      </div>
+      <div class="stat-card" style="--delay:0.16s">
+        <div class="stat-icon">👁️</div>
+        <div class="stat-value" id="visibility">9 km</div>
+        <div class="stat-label">Visibility</div>
+      </div>
+      <div class="stat-card" style="--delay:0.24s">
+        <div class="stat-icon">🌡️</div>
+        <div class="stat-value" id="pressure">1013 hPa</div>
+        <div class="stat-label">Pressure</div>
+      </div>
+      <div class="stat-card" style="--delay:0.32s">
+        <div class="stat-icon">☀️</div>
+        <div class="stat-value" id="uvIndex">UV 6</div>
+        <div class="stat-label">UV Index</div>
+      </div>
+      <div class="stat-card" style="--delay:0.4s">
+        <div class="stat-icon">🌫️</div>
+        <div class="stat-value" id="dewPoint">23°C</div>
+        <div class="stat-label">Dew Point</div>
+      </div>
+    </section>
+
+    <!-- Forecast + Sun/Moon Row -->
+    <section class="bottom-row">
+
+      <!-- 5-Day Forecast -->
+      <div class="forecast-panel glass-panel">
+        <h2 class="panel-title">5-Day Forecast</h2>
+        <div class="forecast-list" id="forecastList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Sun Rise/Set Dial -->
+      <div class="sun-panel glass-panel">
+        <h2 class="panel-title">Sunrise & Sunset</h2>
+        <div class="sun-dial-wrapper">
+          <svg class="sun-dial" viewBox="0 0 200 120" id="sunDialSvg">
+            <defs>
+              <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff9f43" stop-opacity="0.3"/>
+                <stop offset="50%" stop-color="#ffd32a" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#ff6b6b" stop-opacity="0.3"/>
+              </linearGradient>
+            </defs>
+            <path d="M 10 110 A 90 90 0 0 1 190 110" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+            <path d="M 10 110 A 90 90 0 0 1 190 110" fill="none" stroke="url(#arcGrad)" stroke-width="3" stroke-dasharray="282" stroke-dashoffset="0" id="sunArcFill"/>
+            <circle cx="10" cy="110" r="4" fill="#ff9f43"/>
+            <circle cx="190" cy="110" r="4" fill="#ff6b6b"/>
+            <circle cx="100" cy="100" r="8" fill="#ffd32a" id="sunDialDot" filter="url(#glow)"/>
+            <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          </svg>
+          <div class="sun-times">
+            <div class="sun-time-item">
+              <span class="sun-time-icon">🌅</span>
+              <span class="sun-time-val" id="sunriseTime">6:14 AM</span>
+            </div>
+            <div class="sun-time-item">
+              <span class="sun-time-icon">🌇</span>
+              <span class="sun-time-val" id="sunsetTime">6:48 PM</span>
+            </div>
+          </div>
+        </div>
+        <div class="day-length" id="dayLength">Day length: 12h 34m</div>
+      </div>
+
+      <!-- Hourly Temp Chart -->
+      <div class="hourly-panel glass-panel">
+        <h2 class="panel-title">Hourly Temperature</h2>
+        <div class="hourly-chart" id="hourlyChart">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
